@@ -12,7 +12,8 @@
     "index.server.tsx",
     "client/",
     "server/",
-    "shared/"
+    "shared/",
+    "assets/icon.png"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -27,5 +28,6 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "zod": "^4.4.3"
-  }
+  },
+  "description": "Lets agents show interactive A2UI forms, choices and cards in the chat."
 }
