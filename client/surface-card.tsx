@@ -3,7 +3,7 @@ import { useToast } from "@getpaseo/plugin/client/ui";
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { rootScope, setAt, type Scope } from "../shared/binding";
-import type { JsonObject, JsonValue, SurfaceRow } from "../shared/protocol";
+import type { JsonObject, JsonValue, SurfaceRow, TimelineRow } from "../shared/protocol";
 import { resolveAction } from "./action";
 import { SurfaceContext, type SurfaceContextValue } from "./context";
 import { Node } from "./nodes";
@@ -21,8 +21,19 @@ export function clearDrafts(): void {
   drafts.clear();
 }
 
-export function SurfaceCard({ agentId, item, theme, layout }: PluginTimelineItemProps<SurfaceRow>) {
-  const surface = item.data;
+export function TimelineCard(props: PluginTimelineItemProps<TimelineRow>) {
+  const { data } = props.item;
+  if ("superseded" in data) {
+    return (
+      <Text style={{ color: props.theme.colors.foregroundMuted, fontSize: 12, paddingVertical: 4 }}>
+        ↓ UI updated further down.
+      </Text>
+    );
+  }
+  return <SurfaceCard {...props} surface={data} />;
+}
+
+function SurfaceCard({ agentId, surface, theme, layout }: PluginTimelineItemProps<TimelineRow> & { surface: SurfaceRow }) {
   const paseo = usePaseo();
   const toast = useToast();
   const key = `${agentId}/${surface.surfaceId}`;

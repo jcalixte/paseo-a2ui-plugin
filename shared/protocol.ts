@@ -108,3 +108,15 @@ export const surfaceRowSchema = z.object({
 });
 
 export type SurfaceRow = z.output<typeof surfaceRowSchema>;
+
+/** Left behind where a surface used to be drawn once a later row carries it. */
+export const supersededRowSchema = z.object({
+  surfaceId: z.string(),
+  superseded: z.literal(true),
+});
+
+export type SupersededRow = z.output<typeof supersededRowSchema>;
+
+export const timelineRowSchema = z.union([surfaceRowSchema, supersededRowSchema]);
+
+export type TimelineRow = z.output<typeof timelineRowSchema>;
