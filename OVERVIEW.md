@@ -2,7 +2,7 @@ Lets your agents show interactive UI in the chat using [A2UI](https://a2ui.org),
 
 ## How it works
 
-Every interactive agent session gets an `a2ui_render` tool and short instructions describing A2UI v1.0 and its basic component catalog. The agent sends A2UI messages to the tool, and the plugin draws each surface as a card in the agent's timeline. Later messages to the same surface update that card in place.
+Every interactive agent session gets an `a2ui_render` tool and short instructions describing A2UI v1.0 and its basic component catalog. The agent sends A2UI messages to the tool, and the plugin draws each surface as a card in the agent's timeline. When a turn ends, its cards move below the agent's final message so they stay visible outside the turn details. A surface has one live card, at the end of the turn that last changed it, and earlier spots show a short note pointing down.
 
 Inputs write to the surface's data model on your device. When you press a button that carries an event, the plugin sends the agent a message starting with `[A2UI action]` with the action name and its resolved values, and the agent continues from there. Buttons that open links run on your device and only accept http and https URLs.
 
