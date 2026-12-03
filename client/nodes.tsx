@@ -290,11 +290,17 @@ function DividerNode({ component }: ComponentProps) {
   );
 }
 
+function isEventAction(action: unknown): boolean {
+  return typeof action === "object" && action !== null && "event" in action;
+}
+
 function ButtonNode({ component, scope, ancestors }: ComponentProps) {
-  const { theme, pending, fireAction } = useSurface();
+  const { theme, busy, fireAction } = useSurface();
   const openModal = useContext(ModalTriggerContext);
   const problems = failedChecks(component["@checks"], scope);
-  const disabled = pending || problems.length > 0;
+  const sendsEvent = !openModal && isEventAction(component.action);
+  const waiting = sendsEvent && busy;
+  const disabled = waiting || problems.length > 0;
   const variant = String(component.variant ?? "default");
   const fill =
     variant === "primary" ? theme.colors.accent : variant === "borderless" ? "transparent" : theme.colors.surface2;
@@ -304,7 +310,7 @@ function ButtonNode({ component, scope, ancestors }: ComponentProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel(component, scope)}
-      accessibilityHint={problems[0]}
+      accessibilityHint={problems[0] ?? (waiting ? "Waiting for the agent to finish" : undefined)}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => (openModal ? openModal() : fireAction(component.action, component.id, scope))}

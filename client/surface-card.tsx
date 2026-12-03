@@ -1,6 +1,6 @@
-import { usePaseo, type PluginTimelineItemProps } from "@getpaseo/plugin/client";
+import { useAgent, usePaseo, type PluginTimelineItemProps } from "@getpaseo/plugin/client";
 import { useToast } from "@getpaseo/plugin/client/ui";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { rootScope, setAt, type Scope } from "../shared/binding";
 import type { JsonObject, JsonValue, SurfaceRow, TimelineRow } from "../shared/protocol";
@@ -16,6 +16,8 @@ interface Draft {
 
 /** User edits per agent surface, kept while the timeline unmounts rows that scroll away. */
 const drafts = new Map<string, Draft>();
+
+const AWAIT_TURN_FALLBACK_MS = 10_000;
 
 export function clearDrafts(): void {
   drafts.clear();
@@ -38,7 +40,23 @@ function SurfaceCard({ agentId, surface, theme, layout }: PluginTimelineItemProp
   const toast = useToast();
   const key = `${agentId}/${surface.surfaceId}`;
   const [draft, setDraft] = useState<Draft | undefined>(() => drafts.get(key));
-  const [pending, setPending] = useState(false);
+  const agentBusy =
+    useAgent(agentId, (agent) => agent.status === "running" || agent.status === "initializing") === true;
+  // From a press until the agent's turn is seen starting; the fallback covers a turn too fast to observe.
+  const [awaitingTurn, setAwaitingTurn] = useState(false);
+  const busy = awaitingTurn || agentBusy;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+
+  useEffect(() => {
+    if (!awaitingTurn) return;
+    if (agentBusy) {
+      setAwaitingTurn(false);
+      return;
+    }
+    const fallback = setTimeout(() => setAwaitingTurn(false), AWAIT_TURN_FALLBACK_MS);
+    return () => clearTimeout(fallback);
+  }, [awaitingTurn, agentBusy]);
   const model = draft && draft.revision === surface.revision ? draft.model : surface.dataModel;
 
   const setValue = useCallback(
@@ -67,20 +85,23 @@ function SurfaceCard({ agentId, surface, theme, layout }: PluginTimelineItemProp
         openExternal(resolved.url).catch(() => toast.error("Could not open the link."));
         return;
       }
-      if (resolved.kind !== "event") return;
-      setPending(true);
+      if (resolved.kind !== "event" || busyRef.current) return;
+      busyRef.current = true;
+      setAwaitingTurn(true);
       paseo.agents
         .ref(agentId)
         .send(resolved.prompt)
-        .catch((error: unknown) => toast.error(`Could not send the action: ${error instanceof Error ? error.message : String(error)}`))
-        .finally(() => setPending(false));
+        .catch((error: unknown) => {
+          setAwaitingTurn(false);
+          toast.error(`Could not send the action: ${error instanceof Error ? error.message : String(error)}`);
+        });
     },
     [agentId, paseo, surface.surfaceId, surface.sendDataModel, toast],
   );
 
   const context = useMemo<SurfaceContextValue>(
-    () => ({ surface: { ...surface, dataModel: model }, theme, compact: layout.compact, pending, setValue, fireAction }),
-    [surface, model, theme, layout.compact, pending, setValue, fireAction],
+    () => ({ surface: { ...surface, dataModel: model }, theme, compact: layout.compact, busy, setValue, fireAction }),
+    [surface, model, theme, layout.compact, busy, setValue, fireAction],
   );
 
   if (surface.deleted) {

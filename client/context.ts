@@ -7,7 +7,8 @@ export interface SurfaceContextValue {
   surface: SurfaceRow;
   theme: PluginTheme;
   compact: boolean;
-  pending: boolean;
+  /** The agent is running a turn, or one was just requested: event buttons wait. */
+  busy: boolean;
   setValue(pointer: string, value: JsonValue): void;
   fireAction(action: unknown, sourceComponentId: string, scope: Scope): void;
 }
