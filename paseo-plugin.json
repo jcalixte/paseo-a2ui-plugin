@@ -1,0 +1,8 @@
+{
+  "id": "a2ui-paseo-plugin",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.17.3"
+  },
+  "name": "A2UI"
+}
