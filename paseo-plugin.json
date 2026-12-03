@@ -3,7 +3,9 @@
   "name": "A2UI",
   "description": "Lets agents show interactive A2UI forms, choices and cards in the chat.",
   "icon": "assets/icon.png",
-  "media": [],
+  "media": [
+    "assets/screenshot.png"
+  ],
   "requirements": {
     "paseo": ">=0.17.3"
   }
