@@ -29,5 +29,10 @@
     "typescript": "^5.9.3",
     "zod": "^4.4.3"
   },
-  "description": "Lets agents show interactive A2UI forms, choices and cards in the chat."
+  "description": "Lets agents show interactive A2UI forms, choices and cards in the chat.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jcalixte/paseo-a2ui-plugin.git"
+  },
+  "homepage": "https://github.com/jcalixte/paseo-a2ui-plugin"
 }
